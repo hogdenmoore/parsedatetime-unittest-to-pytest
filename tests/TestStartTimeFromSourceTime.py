@@ -1,28 +1,36 @@
+# MIGRATION: {"stage":"DONE","attempts":1,"tier":0,"model":"openai/gpt-oss-120b"}
 # -*- coding: utf-8 -*-
 """
 Test parsing of strings that are phrases with the
 ptc.StartTimeFromSourceTime flag set to True
 """
-import sys
+
 import time
 import datetime
-import unittest
 import parsedatetime as pdt
 from parsedatetime.context import pdtContext
 from . import utils
 
 
-class test(unittest.TestCase):
-
+class test:
     @utils.assertEqualWithComparator
     def assertExpectedResult(self, result, check, **kwargs):
         return utils.compareResultByTimeTuplesAndFlags(result, check, **kwargs)
 
-    def setUp(self):
+    def setup_method(self, method):
         self.cal = pdt.Calendar()
         self.cal.ptc.StartTimeFromSourceTime = True
-        (self.yr, self.mth, self.dy, self.hr,
-         self.mn, self.sec, self.wd, self.yd, self.isdst) = time.localtime()
+        (
+            self.yr,
+            self.mth,
+            self.dy,
+            self.hr,
+            self.mn,
+            self.sec,
+            self.wd,
+            self.yd,
+            self.isdst,
+        ) = time.localtime()
 
     def testEndOfPhrases(self):
         s = datetime.datetime.now()
@@ -38,18 +46,18 @@ class test(unittest.TestCase):
         if mth > 12:
             mth = 1
             yr += 1
-        t = datetime.datetime(
-            yr, mth, 1, 13, 14, 15) + datetime.timedelta(days=-1)
+        t = datetime.datetime(yr, mth, 1, 13, 14, 15) + datetime.timedelta(days=-1)
 
         start = s.timetuple()
         target = t.timetuple()
 
         self.assertExpectedResult(
-            self.cal.parse('eom', start),
-            (target, pdtContext(pdtContext.ACU_DAY)))
+            self.cal.parse("eom", start), (target, pdtContext(pdtContext.ACU_DAY))
+        )
         self.assertExpectedResult(
-            self.cal.parse('meeting eom', start),
-            (target, pdtContext(pdtContext.ACU_DAY)))
+            self.cal.parse("meeting eom", start),
+            (target, pdtContext(pdtContext.ACU_DAY)),
+        )
 
         s = datetime.datetime.now()
 
@@ -62,8 +70,9 @@ class test(unittest.TestCase):
         target = t.timetuple()
 
         self.assertExpectedResult(
-            self.cal.parse('eoy', start),
-            (target, pdtContext(pdtContext.ACU_MONTH)))
+            self.cal.parse("eoy", start), (target, pdtContext(pdtContext.ACU_MONTH))
+        )
         self.assertExpectedResult(
-            self.cal.parse('meeting eoy', start),
-            (target, pdtContext(pdtContext.ACU_MONTH)))
+            self.cal.parse("meeting eoy", start),
+            (target, pdtContext(pdtContext.ACU_MONTH)),
+        )
